@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCRA 服務狀態（示意 v0.1・假資料）</title>
+<style>
+:root{--ink:#1d2433;--muted:#5f6b7d;--bg:#f4f5f7;--card:#fff;--edge:#e1e4ea;--red:#b00000;--blue:#0a66e4;--green:#5a8a3a;--orange:#c8562d;--brand:#f2b705}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.demo{background:#333;color:#fff;font-size:13px;text-align:center;padding:7px}
+.demo button{margin:0 3px;font:inherit;font-size:12px;border:1px solid #888;background:#555;color:#fff;border-radius:6px;padding:2px 8px;cursor:pointer}.demo button.on{background:var(--brand);color:#222;border-color:var(--brand)}
+header{background:#fff;border-bottom:3px solid var(--brand)}
+.hd{max-width:930px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:50%;background:var(--brand);display:grid;place-items:center;font-weight:700;font-size:13px}
+.hd b{font-size:17px}.hd a{margin-left:auto;color:var(--blue);font-size:14px;text-decoration:none}
+main{max-width:930px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:8px 0 16px}h2{font-size:18px;margin:26px 0 12px}
+.banner{border-radius:12px;color:#fff;padding:14px 16px;margin-bottom:12px}.banner.red{background:var(--red)}.banner.blue{background:var(--blue)}.banner.amber{background:#8a6500}
+.banner b{display:block;font-size:17px;margin-bottom:4px}.banner small{opacity:.9}.banner a{color:#fff}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sum>div{background:#fff;border:1px solid var(--edge);border-radius:12px;padding:12px 16px}
+.sum .n{font-size:30px}.sum .l{font-size:13px;color:var(--muted)}
+.upd{font-size:12px;color:var(--muted);margin-top:8px}
+.inc{background:#fff;border:1px solid var(--edge);border-left:5px solid var(--red);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+.inc.blue{border-left-color:var(--blue)}.inc.done{border-left-color:var(--green)}
+.inc h3{margin:0 0 8px;font-size:17px}
+.tags span{display:inline-block;font-size:12px;border:1px solid var(--edge);border-radius:99px;padding:2px 9px;margin-right:5px}
+.tags .st{color:#fff;border:0}.st.o{background:var(--orange)}.st.b{background:var(--blue)}.st.g{background:var(--green)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0 4px;font-size:12px;text-align:center;color:var(--muted)}
+.steps div{border-top:4px solid var(--edge);padding-top:5px}.steps .p{border-color:var(--green)}.steps .c{border-color:var(--orange);color:var(--ink);font-weight:700}
+.todo{background:#f1f3f6;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14px}.todo small{color:var(--muted);display:block}
+.tl{margin:6px 0 0;padding-left:16px;border-left:2px solid var(--edge);font-size:14px}.tl p{margin:8px 0}.tl em{font-style:normal;font-size:12px;color:var(--muted);display:block}
+.svc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.s{background:#fff;border:1px solid var(--edge);border-radius:12px;padding:12px 16px;display:flex;gap:10px;align-items:flex-start}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--green);margin-top:6px;flex:none}.dot.r{background:var(--red)}.dot.b{background:var(--blue)}.dot.a{background:#c99700}
+.s .t{flex:1}.s .t b{font-weight:400}.s .t small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.s .k{font-size:13px;color:var(--muted)}
+.past{background:#fff;border:1px solid var(--edge);border-radius:12px}.past div{padding:10px 16px;border-top:1px solid var(--edge);font-size:14px}.past div:first-child{border-top:0}
+.past em{font-style:normal;color:var(--muted);font-size:12px;margin-left:8px}
+footer{font-size:12px;color:var(--muted);text-align:center;padding:24px}
+@media(max-width:640px){.sum{grid-template-columns:1fr 1fr}.svc{grid-template-columns:1fr}.steps{font-size:11px}}
+</style></head><body>
+<div class="demo">示意頁（未上線，事件皆為假資料）：
+<button data-s="none">無事件</button><button data-s="active" class="on">進行中</button><button data-s="resolved">已結案</button><button data-s="detect">自動偵測</button></div>
+<header><div class="hd"><div class="logo">CCRA</div><b>社團法人中華基督教救助協會</b><a href="#">回協會官網 ›</a></div></header>
+<main>
+<h1>服務狀態</h1>
+<div id="banners"></div>
+<div class="sum"><div><div class="n" id="nOk">6</div><div class="l">正常</div></div><div><div class="n" id="nDown" style="color:var(--red)">0</div><div class="l">中斷／疑似中斷</div></div><div><div class="n" id="nMt" style="color:var(--blue)">0</div><div class="l">維護中</div></div><div><div class="n">0</div><div class="l">暫停監測</div></div></div>
+<div class="upd">更新於 2026-12-24 <span id="ut">17:30</span>（台北時間）・頁面每 2 分鐘自動重新整理</div>
+<section id="cur"></section>
+<h2>各服務狀態</h2><div class="svc" id="svc"></div>
+<h2>過去 30 天事件</h2>
+<div class="past" id="past"></div>
+</main>
+<footer>本頁只說明對外服務是否可以使用；捐款、急難救助申請如遇問題，也可來電協會服務專線。</footer>
+<script>
+const SV=[["協會官網","ccra.org.tw"],["1919 急難救助官網","1919.org.tw"],["急難救助個案系統","同工與教會登入用"],["CCRA 短網址","ccra.tw"],["標竿官網","focus.org.tw"],["食物銀行網站","物資與發放資訊"]];
+const P30=[["99.98%","100%"],["100%","100%"],["99.71%","99.40%"],["100%","100%"],["99.95%","100%"],["100%","100%"]];
+const INC_A={t:"急難救助個案系統登入後常被登出",svc:2,cls:"",st:"處理中",sc:"o",step:2,start:"12/24 15:40",todo:"已填寫的資料請先按「儲存」再換頁；被登出後重新登入即可，已儲存的資料不會遺失。",tl:[["處理中","17:10","已調整登入設定，正在觀察是否仍會被登出。"],["已找到原因","16:20","登入狀態保留時間設定過短，同時段使用人數多時容易被提早登出。"],["調查中","15:40","收到同工與教會反應登入後常被登出，正在確認。"]]};
+const INC_M={t:"CCRA 短網址暫停新增（例行更新）",svc:3,cls:"blue",st:"維護中",sc:"b",start:"12/24 17:00",todo:"已建立的短網址照常可以使用，只是暫時不能新增；預計 18:00 前完成。",tl:[["維護中","17:00","進行例行安全更新，期間暫停新增短網址。"]]};
+const INC_R={t:"急難救助個案系統登入後常被登出",svc:2,cls:"done",st:"已解決",sc:"g",step:5,start:"12/24 15:40",end:"12/24 18:30",what:"12/24 下午部分同工與教會登入系統後，幾分鐘內就被登出，需要重新登入。",why:"登入狀態保留時間設定過短，使用人數多時更容易發生。",fix:"已調整設定並觀察 1 小時確認不再發生；之後每天檢查登出次數，異常時主動通知。",tl:[["已解決","18:30","觀察 1 小時未再發生，事件結案。"],["監看中","17:30","調整後已無人反應，持續觀察。"],["處理中","17:10","已調整登入設定。"],["已找到原因","16:20","登入狀態保留時間設定過短。"],["調查中","15:40","收到反應，正在確認。"]]};
+const STEPS=["調查中","已找到原因","處理中","監看中","已解決"];
+function card(i){let h=`<div class="inc ${i.cls}"><h3>${i.t}</h3><div class="tags"><span class="st ${i.sc}">${i.st}</span><span>${SV[i.svc][0]}</span><span style="border:0;color:var(--muted)">開始於 ${i.start}${i.end?"・結束於 "+i.end:""}</span></div>`;
+ if(i.step){h+='<div class="steps">'+STEPS.map((s,k)=>`<div class="${k<i.step?'p':''} ${k==i.step?'c':''}">${s}</div>`).join("")+"</div>";}
+ if(i.todo)h+=`<div class="todo"><small>目前可以怎麼做</small>${i.todo}</div>`;
+ if(i.what)h+=`<div class="todo"><small>發生了什麼</small>${i.what}<small style="margin-top:8px">原因</small>${i.why}<small style="margin-top:8px">做了哪些改善</small>${i.fix}</div>`;
+ h+='<div class="tl">'+i.tl.map(x=>`<p><em>${x[0]}・12/24 ${x[1]}</em>${x[2]}</p>`).join("")+"</div></div>";return h;}
+function render(s){
+ document.querySelectorAll('.demo button').forEach(b=>b.classList.toggle('on',b.dataset.s==s));
+ let ban="",cur="",down=[],mt=[];
+ if(s=="active"){ban=`<div class="banner red"><b>急難救助個案系統登入後常被登出（處理中）</b><small>最後更新 12/24 17:10・<a href="#cur">看處理進度 ›</a></small></div><div class="banner blue"><b>CCRA 短網址暫停新增（維護中）</b><small>最後更新 12/24 17:00・<a href="#cur">看說明 ›</a></small></div>`;cur="<h2>目前事件</h2>"+card(INC_A)+card(INC_M);down=[2];mt=[3];}
+ if(s=="detect"){ban=`<div class="banner amber"><b>偵測到「食物銀行網站」可能無法開啟，同工確認中</b><small>自動偵測於 12/24 17:24（已連續 6 分鐘）・確認後會在這裡說明</small></div>`;down=[5];}
+ if(s=="none"){ban="";}
+ if(s=="resolved"){cur="<h2>最近結案</h2>"+card(INC_R);}
+ document.getElementById('ut').textContent=s=='resolved'?'18:35':'17:30';document.getElementById('banners').innerHTML=ban;document.getElementById('cur').innerHTML=cur;
+ document.getElementById('nOk').textContent=6-down.length-mt.length;document.getElementById('nDown').textContent=down.length;document.getElementById('nMt').textContent=mt.length;
+ document.getElementById('svc').innerHTML=SV.map((v,k)=>{const d=down.includes(k)?(s=="detect"?"a":"r"):mt.includes(k)?"b":"";const lab=d=="r"?"處理中":d=="a"?"確認中":d=="b"?"維護中":"正常";
+  return `<div class="s"><span class="dot ${d}"></span><div class="t"><b>${v[0]}</b><small>${v[1]}・7 天 ${P30[k][1]}・30 天 ${P30[k][0]}</small></div><span class="k">${lab}</span></div>`}).join("");
+ const past=[["12/18","協會官網部分頁面載入較慢（約 25 分鐘）"],["12/09","1919 急難救助官網短暫無法開啟（約 8 分鐘）"],["12/02","CCRA 短網址例行更新（維護 40 分鐘）"]];
+ if(s=="resolved")past.unshift(["12/24","急難救助個案系統登入後常被登出（已解決）"]);
+ document.getElementById('past').innerHTML=past.map(p=>`<div>${p[1]}<em>${p[0]}</em></div>`).join("");}
+document.querySelectorAll('.demo button').forEach(b=>b.onclick=()=>render(b.dataset.s));render("active");
+</script></body></html>
