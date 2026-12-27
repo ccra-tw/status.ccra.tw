@@ -6,4 +6,4 @@
 - 實作計畫：[PLAN.md](PLAN.md)（檢查人核准後才開始實作）
 - 示意（假資料）：docs/mock-v0.1.html
 
-狀態：規格與計畫階段，尚未上線。
+狀態：PLAN 第 1 項（骨架）完成，尚未上線。本機預覽：在 repo 根目錄跑 `python -m http.server`，開 http://127.0.0.1:8000/。

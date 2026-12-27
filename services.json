@@ -1,0 +1,10 @@
+{
+  "services": [
+    { "id": "ccra-web",   "name": "協會官網",           "url": "https://www.ccra.org.tw/",       "expect": [200, 301, 302] },
+    { "id": "web-1919",   "name": "1919 急難救助官網",  "url": "https://1919.org.tw/",           "expect": [200, 301, 302] },
+    { "id": "case-1919",  "name": "急難救助個案系統",   "url": "https://1919.ccra.org.tw/",      "expect": [200, 301, 302, 401, 403] },
+    { "id": "shortlink",  "name": "CCRA 短網址",        "url": "https://ccra.tw/",               "expect": [200, 301, 302] },
+    { "id": "focus-web",  "name": "標竿官網",           "url": "https://focus.org.tw/",          "expect": [200, 301, 302] },
+    { "id": "foodbank",   "name": "食物銀行網站",       "url": "https://foodbank.ccra.org.tw/",  "expect": [200, 301, 302] }
+  ]
+}

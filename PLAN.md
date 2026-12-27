@@ -16,7 +16,7 @@
 | 7 | 戰情室 dev_projects 加這案、操作說明寫進 README（怎麼發事件、怎麼結案、怎麼回滾）；Zabbix 加 SPEC §3-6 兩個網頁探測 | 戰情室看得到；另一位資訊部同工照 README 在 preview 分支發一筆測試事件，只在預覽網址看得到、正式網址看不到，驗完刪除；Zabbix 探測：停 Worker Cron 11 分鐘時觸發、恢復後解除，TG 有收到 |
 
 需要的權限（做到該項時才申請）：
-- 第 4、5 項：Cloudflare 權杖要加 Workers／Pages／KV 編輯（現有權杖只有 DNS），屆時請資訊主任加。
+- 第 4、5 項：Cloudflare 權杖要加 Workers／Pages／D1 編輯（現有權杖只有 DNS），屆時請資訊主任加。
 - 第 6 項：DNS 由小秘協助加。
 
 回滾：頁面＝Pages 後台回上一個部署或 git revert 推 main；Worker＝wrangler rollback。寫在 README。
