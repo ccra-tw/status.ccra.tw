@@ -1,0 +1,12 @@
+name = "ccra-status"
+main = "index.mjs"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+# database_id 在 PLAN 第 5 項建 D1 時填入（Cloudflare 權杖要加 D1 權限，屆時請資訊主任加）
+[[d1_databases]]
+binding = "DB"
+database_name = "ccra-status"
+database_id = "00000000-0000-0000-0000-000000000000"
