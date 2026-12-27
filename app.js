@@ -66,6 +66,35 @@ function checkApi(api, now) {
 
 function isOpen(i) { return i.step !== "resolved" && !i.end; }
 
+// 事件檔格式檢查（tests/ 與頁面共用）：回傳錯誤訊息陣列，空陣列＝合格。頁面只顯示合格的事件。
+const ISO_TZ = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/;
+function validateIncident(i, serviceIds) {
+  const e = [];
+  if (!i || typeof i !== "object" || Array.isArray(i)) return ["不是 JSON 物件"];
+  if (typeof i.title !== "string" || !i.title.trim()) e.push("title 必填");
+  if (!serviceIds.includes(i.service)) e.push("service 不在 services.json：" + i.service);
+  if (!["partial", "down", "maint"].includes(i.status)) e.push("status 只能是 partial／down／maint");
+  if (!STEPS.some(x => x[0] === i.step)) e.push("step 只能是 found／investigating／fixing／monitoring／resolved");
+  if (typeof i.start !== "string" || !ISO_TZ.test(i.start)) e.push("start 要是帶時區的 ISO 時間");
+  if (i.end !== undefined && (typeof i.end !== "string" || !ISO_TZ.test(i.end))) e.push("end 要是帶時區的 ISO 時間");
+  if (ISO_TZ.test(i.start || "") && ISO_TZ.test(i.end || "") && parse(i.end) < parse(i.start)) e.push("end 早於 start");
+  if (i.step === "resolved") {
+    if (!i.end) e.push("結案要有 end");
+    const s = i.summary || {};
+    for (const k of ["what", "impact", "prevent"]) if (typeof s[k] !== "string" || !s[k].trim()) e.push("結案要有 summary." + k);
+  } else if (i.end) e.push("有 end 就要 step=resolved");
+  if (i.updates !== undefined) {
+    if (!Array.isArray(i.updates)) e.push("updates 要是陣列");
+    else i.updates.forEach((u, k) => {
+      if (!u || typeof u.text !== "string" || !ISO_TZ.test(u.at || "") || !STEPS.some(x => x[0] === u.step)) e.push("updates[" + k + "] 要有 at、step、text");
+    });
+  }
+  for (const k of ["example", "test"]) if (i[k] !== undefined && typeof i[k] !== "boolean") e.push(k + " 要是 true／false");
+  const allowed = ["title", "service", "status", "step", "start", "end", "todo", "updates", "summary", "example", "test"];
+  for (const k of Object.keys(i)) if (!allowed.includes(k)) e.push("不認得的欄位：" + k);
+  return e;
+}
+
 // 該事件涵蓋的台灣日期（開始日到結束日；未結束到今天）。
 function incDays(i, todayYmd) {
   const s = parse(i.start); if (!s) return [];
@@ -90,28 +119,38 @@ function last30(now) {
   return out;
 }
 
+// 單一服務目前狀態：人工事件優先（SPEC §3）；沒有人工事件才看自動偵測；API 不可用就是暫無最新資料。
+function serviceState(id, api, incidents) {
+  let st = api ? (api.byId[id] ? api.byId[id].status : "stale") : "stale";
+  const open = incidents.filter(i => i.service === id && isOpen(i));
+  if (open.length) st = open.reduce((w, i) => worst(w, RANK[i.status] !== undefined ? i.status : null), null) || st;
+  return st;
+}
+
+// 單一服務 30 天每格狀態：有人工事件的那天照人工事件（同日多件取最差）；否則照 API；缺值一律「無資料」，不塗正常。
+function dayStates(id, api, incidents, now) {
+  const days = last30(now);
+  const today = days[days.length - 1];
+  const manual = {};
+  for (const i of incidents) {
+    if (i.service !== id || RANK[i.status] === undefined) continue;
+    for (const d of incDays(i, today)) manual[d] = worst(manual[d], i.status);
+  }
+  return days.map(d => [d, manual[d] || (api && api.byId[id] && api.byId[id].days[d]) || "nodata"]);
+}
+
 function renderServices(services, api, incidents, now) {
   const ul = document.getElementById("svc");
   ul.replaceChildren();
-  const days = last30(now);
-  const today = days[days.length - 1];
   for (const s of services) {
-    const mine = incidents.filter(i => i.service === s.id);
-    const open = mine.filter(isOpen);
-    // 人工事件優先（SPEC §3）；沒有人工事件才看自動偵測；API 不可用就是暫無最新資料。
-    let st = api ? (api.byId[s.id] ? api.byId[s.id].status : "stale") : "stale";
-    if (open.length) st = open.reduce((w, i) => worst(w, RANK[i.status] !== undefined ? i.status : null), null) || st;
-
+    const st = serviceState(s.id, api, incidents);
     const li = el("li");
     li.append(el("h3", { class: "name" }, s.name));
     li.append(el("div", { class: "url" }, s.url.replace(/^https:\/\//, "").replace(/\/$/, "")));
     li.append(el("p", { class: "state s-" + st }, STATE_TEXT[st]));
 
-    const manual = {};
-    for (const i of mine) if (RANK[i.status] !== undefined) for (const d of incDays(i, today)) manual[d] = worst(manual[d], i.status);
     const ol = el("ol", { class: "days", "aria-label": s.name + " 過去 30 天" });
-    for (const d of days) {
-      const ds = manual[d] || (api && api.byId[s.id] && api.byId[s.id].days[d]) || "nodata";
+    for (const [d, ds] of dayStates(s.id, api, incidents, now)) {
       const label = Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) + " " + DAY_TEXT[ds];
       const c = el("li", { class: "d d-" + ds, title: label });
       c.append(el("span", { class: "vh" }, label));
@@ -200,7 +239,8 @@ async function main() {
   try {
     const idx = await getJSON("incidents/index.json");
     const items = await Promise.all((idx.files || []).map(f => getJSON("incidents/" + encodeURIComponent(f)).catch(() => null)));
-    INCIDENTS = items.filter(i => i && typeof i.title === "string" && typeof i.service === "string");
+    const ids = SERVICES.map(s => s.id);
+    INCIDENTS = items.filter(i => validateIncident(i, ids).length === 0);
   } catch (e) { INCIDENTS = []; }
   renderIncidents(INCIDENTS, SERVICES);
   await refresh();
@@ -212,4 +252,8 @@ async function main() {
   } catch (e) { document.getElementById("ver").textContent = "版本不明"; }
 }
 
-main();
+// 瀏覽器裡跑頁面；node --test 時只匯出純函式（tests/）。
+if (typeof document !== "undefined") main();
+if (typeof module !== "undefined") {
+  module.exports = { checkApi, isOpen, incDays, worst, last30, serviceState, dayStates, validateIncident, fmt, STALE_MS };
+}
