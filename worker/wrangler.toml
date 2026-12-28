@@ -1,12 +1,13 @@
 name = "ccra-status"
 main = "index.mjs"
 compatibility_date = "2026-12-01"
+workers_dev = false  # 帳戶未註冊 workers.dev 子網域；/api/status 走 ccra.tw 路由或 Pages（PLAN 第 5、6 項）
 
 [triggers]
 crons = ["* * * * *"]
 
-# database_id 在 PLAN 第 5 項建 D1 時填入（Cloudflare 權杖要加 D1 權限，屆時請資訊主任加）
+# database_id：PLAN 第 5 項 2026-12-28 建立
 [[d1_databases]]
 binding = "DB"
 database_name = "ccra-status"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "4fea3f82-f3a5-4a8f-a5fc-c5b7f150668e"
